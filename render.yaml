@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: sana-ai
+    runtime: python
+    plan: free
+    buildCommand: python -c "import zipfile; zipfile.ZipFile('SANA-AI-v4-source.zip').extractall('app')" && pip install -r app/requirements.txt
+    startCommand: cd app && gunicorn server:app --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 180 --access-logfile - --error-logfile -
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_IMAGE_MODEL
+        value: gemini-2.5-flash-image
+      - key: SANA_ALLOWED_ORIGINS
+        value: ""
